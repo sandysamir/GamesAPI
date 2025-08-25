@@ -3,7 +3,7 @@ using GameStore.Api.Dtos;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-
+const string GetGameEndPoint = "GetGame";
 
 List<GameDto> gameDtos = [
 
@@ -21,5 +21,31 @@ List<GameDto> gameDtos = [
     ];
 app.MapGet("/", () => "Hello World!");
 app.MapGet("games", () =>gameDtos);
+app.MapGet("games/{id}", (int id) => gameDtos.Find(game => game.Id == id)).WithName(GetGameEndPoint);
+app.MapPatch("games/{id}", (int id, UpdateGameDto updateGame) =>
+{
+    var index = gameDtos.FindIndex(game => game.Id == id);
+    // gameDtos[index] = new GameDto(
+    //     id,
+    //     updateGame.Name,
+    //     updateGame.ReleaseDate,
+    //     updateGame.Genre,
+    //     updateGame.Price
+    // );
+});
 
+
+app.MapPost("games", (CreateGameDto newgame) =>
+{
+    GameDto game = new(
+        gameDtos.Count + 1,
+        newgame.Name,
+        newgame.Genre,
+        newgame.Price,
+        newgame.ReleaseDate
+
+    );
+    gameDtos.Add(game);
+    return Results.CreatedAtRoute(GetGameEndPoint,new{id = game.Id},game);
+});
 app.Run();
